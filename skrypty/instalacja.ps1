@@ -1,14 +1,17 @@
 ﻿$ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 $Sprawdz = 'import sys; sys.exit(not (3,12) <= sys.version_info[:2] < (3,15))'
-$Interpreter = Get-Command python.exe -CommandType Application -ErrorAction SilentlyContinue
+$Interpreter = $null
 $Wersja = @()
-if ($Interpreter) {
-    & $Interpreter.Source -c $Sprawdz
-    if ($LASTEXITCODE -ne 0) { $Interpreter = $null }
+foreach ($Kandydat in @(Get-Command python.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+    & $Kandydat.Source -c $Sprawdz
+    if ($LASTEXITCODE -eq 0) {
+        $Interpreter = $Kandydat
+        break
+    }
 }
 if (-not $Interpreter) {
-    $Launcher = Get-Command py.exe -CommandType Application -ErrorAction SilentlyContinue
+    $Launcher = Get-Command py.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($Launcher) {
         $Zainstalowane = & $Launcher.Source -0
         foreach ($Numer in @('3.12', '3.13', '3.14')) {
