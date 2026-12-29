@@ -53,6 +53,9 @@ def otworz_gdy_gotowe(adres):
 
 
 def main():
+    for strumien in (sys.stdout, sys.stderr):
+        if hasattr(strumien, "reconfigure"):
+            strumien.reconfigure(encoding="utf-8")
     parser = Parser(description="Orzecznik Podatkowy · warsztat CBOSA")
     polecenia = parser.add_subparsers(dest="polecenie", required=True, title="polecenia", metavar="POLECENIE")
     web = polecenia.add_parser("uruchom", help="uruchom lokalny warsztat")

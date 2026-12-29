@@ -1,12 +1,22 @@
 """Próba startu pakietu po zwykłym poleceniu używanym przez oba skrypty."""
 
 import os
+import json
 import socket
 import subprocess
 import sys
 import time
 
 import httpx
+
+
+def test_diagnostyka_zachowuje_polskie_znaki_w_ci(tmp_path):
+    wynik = subprocess.check_output(
+        [sys.executable, "-m", "orzecznik.cli", "sprawdz"],
+        env={**os.environ, "ORZECZNIK_DANE": str(tmp_path), "PYTHONIOENCODING": "cp1252:strict"},
+        timeout=20,
+    )
+    assert json.loads(wynik)["cbosa"] == "prawidłowa"
 
 
 def test_lokalny_czat_startuje_z_pustym_katalogiem(tmp_path):
