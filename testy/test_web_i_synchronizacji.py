@@ -1,12 +1,13 @@
 from fastapi.testclient import TestClient
 import httpx
 import json
+import pytest
 
 from conftest import orzeczenie, plik, sprawa
 from orzecznik.baza import polacz
 from orzecznik.importer import importuj
 from orzecznik.sprawy import kopia
-from orzecznik.synchronizacja import katalog_nsa, pobierz
+from orzecznik.synchronizacja import katalog_nsa, pobierz, synchronizuj
 from orzecznik.web import utworz
 
 NAG = {"X-Orzecznik": "lokalnie"}
@@ -60,6 +61,15 @@ def test_wznowienie_pobrania_z_etag(katalog):
     with httpx.Client(transport=httpx.MockTransport(odpowiedz)) as klient:
         zapis = pobierz(klient, katalog, "https://baza-orzeczenia.nsa.gov.pl/dane.tgz", "dane.tgz", 6, '"wersja1"')
     assert zapis.read_bytes() == b"abcdef"
+
+
+def test_synchronizacja_pokazuje_kod_bledu_serwera(katalog, monkeypatch):
+    def klient():
+        return httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(403)))
+
+    monkeypatch.setattr("orzecznik.synchronizacja.klient_nsa", klient)
+    with pytest.raises(ValueError, match="HTTP 403 podczas odczytu katalogu"):
+        synchronizuj(katalog, 100)
 
 
 def test_kopia_prywatnej_bazy(katalog):

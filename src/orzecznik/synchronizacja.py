@@ -108,7 +108,7 @@ def pobierz(klient, katalog, adres, nazwa, rozmiar, etag, etap=None):
 
 def klient_nsa():
     return httpx.Client(
-        timeout=httpx.Timeout(45, connect=10), trust_env=False, follow_redirects=False,
+        timeout=httpx.Timeout(45, connect=10), trust_env=True, follow_redirects=False,
         verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT),
     )
 
@@ -117,12 +117,14 @@ def _pobierz_nowe(katalog, limit_gib, etap=None):
     pobrane = katalog / "pobrane"
     pobrane.mkdir(exist_ok=True, mode=0o700)
     raport = {"pliki": [], "komunikaty": []}
+    czynność = "odczytu katalogu"
     try:
         with blokada(katalog, "synchronizacja"), klient_nsa() as klient:
             pliki = katalog_nsa(klient)
             if not pliki:
                 raport["komunikaty"].append("Katalog nie zawiera rozpoznanych plików. Dostępny jest import ręczny.")
             for wydanie, adres, nazwa in pliki:
+                czynność = f"sprawdzania pliku {nazwa}"
                 opis = klient.head(adres, headers={"Accept-Encoding": "identity"}).raise_for_status()
                 licznik = opis.headers.get("content-length", "")
                 if not licznik.isdecimal() or int(licznik) <= 0:
@@ -143,12 +145,28 @@ def _pobierz_nowe(katalog, limit_gib, etap=None):
                         f"Za mało wolnego miejsca na import {nazwa}. Potrzeba około {potrzebne/GIB:.0f} GiB wolnego miejsca."
                     )
                     continue
-                plik = pobierz(klient, pobrane, adres, nazwa, rozmiar, etag, etap)
+                czynność = f"pobierania pliku {nazwa}"
+                for próba in range(3):
+                    try:
+                        plik = pobierz(klient, pobrane, adres, nazwa, rozmiar, etag, etap)
+                        break
+                    except httpx.TransportError:
+                        if próba == 2:
+                            raise
+                        if etap:
+                            etap(f"Połączenie z NSA zostało przerwane. Wznawiam pobieranie ({próba + 2}/3).")
                 if etap:
                     etap(f"Importowanie pełnego archiwum {nazwa}. To może potrwać wiele godzin.")
                 raport["pliki"].append(importuj(katalog, plik, wydanie, adres, teraz(), etag))
-    except httpx.HTTPError:
-        raise ValueError("Nie udało się odczytać danych z NSA. Dostępny jest import ręczny.") from None
+    except httpx.HTTPStatusError as blad:
+        raise ValueError(f"Serwer NSA zwrócił HTTP {blad.response.status_code} podczas {czynność}.") from None
+    except httpx.TimeoutException:
+        raise ValueError(f"Przekroczono czas oczekiwania podczas {czynność}. Sprawdź połączenie i ponów próbę.") from None
+    except httpx.RequestError as blad:
+        raise ValueError(
+            f"Nie udało się połączyć z NSA podczas {czynność} ({type(blad).__name__}). "
+            "Sprawdź, czy baza-orzeczenia.nsa.gov.pl otwiera się w przeglądarce."
+        ) from None
     return raport
 
 def synchronizuj(katalog, limit_gib, etap=None):
