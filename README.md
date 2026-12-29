@@ -4,7 +4,7 @@ Lokalny czat do pracy z [oficjalną bazą orzeczeń NSA](https://baza-orzeczenia
 
 ## Uruchomienie
 
-Zainstaluj [Pythona 3.12–3.14](https://www.python.org/downloads/), pobierz [ZIP z GitHuba](https://github.com/lysyloxidase/orzecznik-podatkowy/archive/refs/tags/v0.1.0.zip) i rozpakuj go.
+Zainstaluj [Pythona 3.12–3.14](https://www.python.org/downloads/), pobierz [ZIP z GitHuba](https://github.com/lysyloxidase/orzecznik-podatkowy/archive/refs/heads/main.zip) i rozpakuj go.
 
 **Windows** — otwórz PowerShell w rozpakowanym katalogu.
 
@@ -20,7 +20,7 @@ bash skrypty/instalacja.sh
 bash skrypty/uruchom.sh --otworz
 ```
 
-W [czacie](http://127.0.0.1:8765/) kliknij **Pobierz próbkę z NSA**. Pobieranie obejmuje do 86 MiB. Na start otrzymasz 400 orzeczeń, w tym 66 z potwierdzoną sygnaturą.
+W [czacie](http://127.0.0.1:8765/) kliknij **Pobierz lub zaktualizuj całą bazę NSA**. Aktualne archiwum ma około 8,5 GiB. Przygotuj co najmniej 52 GiB wolnego miejsca i czas na pobranie oraz import. Dane zostaną zapisane na Twoim komputerze poza katalogiem projektu.
 
 Spróbuj: **Czy mogę odzyskać nadpłacony wpis sądowy?**
 

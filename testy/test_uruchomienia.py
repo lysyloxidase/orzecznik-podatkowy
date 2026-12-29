@@ -41,7 +41,7 @@ def test_lokalny_czat_startuje_z_pustym_katalogiem(tmp_path):
                     time.sleep(0.1)
             else:
                 raise AssertionError("Lokalny czat nie uruchomił się w czasie przeznaczonym na test.")
-            assert "Pobierz próbkę z NSA" in strona.text
+            assert "Pobierz lub zaktualizuj całą bazę NSA" in strona.text
             assert klient.get("/api/status").raise_for_status().json()["orzeczenia"] == 0
             assert klient.get("/api/ustawienia").raise_for_status().json()["konfiguracja"]["synteza_ai"] is False
     finally:

@@ -12,8 +12,8 @@ Lokalny warsztat doradcy podatkowego do przeszukiwania CBOSA, porównywania orze
    .\skrypty\uruchom.ps1 -Otworz
    ```
 
-3. Kliknij **Pobierz próbkę z NSA** albo wpisz `/probka` w [lokalnym czacie](http://127.0.0.1:8765/). Aplikacja pobiera do 86 MiB z oficjalnego archiwum, sprawdza jego odcisk i importuje osiem oryginalnych segmentów. Próbka zawiera 400 orzeczeń, z czego 66 ma dołączony rekord z sygnaturą.
-4. Spróbuj pytania „Czy mogę odzyskać nadpłacony wpis sądowy?”. Przypis otworzy cytat, sygnaturę i pochodzenie. Do tej ścieżki wystarczą Python i próbka.
+3. Kliknij **Pobierz lub zaktualizuj całą bazę NSA** w [lokalnym czacie](http://127.0.0.1:8765/). Obecne archiwum ma około 8,5 GiB. Aplikacja wymaga około 52 GiB wolnego miejsca na pobranie i import. Pobieranie można wznowić po przerwaniu.
+4. Po ukończeniu importu spróbuj pytania „Czy mogę odzyskać nadpłacony wpis sądowy?”. Przypis otworzy cytat, sygnaturę i pochodzenie.
 
 Opcjonalny skrót utworzy `.\skrypty\skrot_windows.ps1`. Przy zasadach wykonywania skryptów zarządzanych przez organizację skorzystaj z zaakceptowanego przez nią sposobu uruchomienia. Zatrzymaj aplikację przez Ctrl+C w terminalu.
 
@@ -37,7 +37,7 @@ cd orzecznik-podatkowy
 ./skrypty/uruchom.sh --otworz
 ```
 
-W [lokalnym czacie](http://127.0.0.1:8765/) kliknij **Pobierz próbkę z NSA** albo wpisz `/probka`. Skrypt instalacji tworzy środowisko `.venv` i sprawdza FTS5, integralność baz oraz podstawowe zasoby.
+W [lokalnym czacie](http://127.0.0.1:8765/) kliknij **Pobierz lub zaktualizuj całą bazę NSA** albo wpisz `/aktualizuj`. Skrypt instalacji tworzy środowisko `.venv` i sprawdza FTS5, integralność baz oraz podstawowe zasoby.
 
 ## Lokalna AI i tryb źródłowy
 
@@ -64,11 +64,11 @@ Polecenie `/ustawienia` otwiera w czacie wybór modeli, parametrów i przełącz
 
 ## Import i synchronizacja danych
 
-Próbkę można też pobrać w terminalu poleceniem `orzecznik probka` ze środowiska `.venv`. Wznawianie zachowuje odebrany zakres. Zmiana wydania lub odcisku zatrzymuje import próbki. Pliki źródłowe, lokalne bazy i modele są poza repozytorium.
+Pliki źródłowe, lokalne bazy i modele są poza repozytorium. Import pełnego archiwum sprawdza rozmiar i ETag z oficjalnego serwera oraz strukturę i rekordy archiwum. Wznawianie zachowuje pobraną część pliku i zatwierdzone partie importu.
 
-W czacie wpisz `/aktualizuj` lub „Sprawdź aktualizacje NSA”. Stan lokalnej kopii sprawdzisz przez `/baza`. Polecenia terminalowe to `./skrypty/synchronizacja_nsa.sh` na macOS oraz `.\skrypty\synchronizacja_nsa.ps1` na Windows. Automatyczna synchronizacja sprawdza oficjalny katalog. Domyślny limit automatycznej synchronizacji to 1 GiB na plik. W obecnym wydaniu pełne archiwum przekracza ten limit. Zmień go dopiero po zaplanowaniu miejsca na archiwum, dane robocze, oba indeksy i dziennik transakcji.
+W czacie wpisz `/aktualizuj` lub „Sprawdź aktualizacje NSA”. Stan lokalnej kopii sprawdzisz przez `/baza`. Polecenia terminalowe to `./skrypty/synchronizacja_nsa.sh` na macOS oraz `.\skrypty\synchronizacja_nsa.ps1` na Windows. Synchronizacja sprawdza oficjalny katalog i importuje opublikowane pliki do limitu 100 GiB na plik. Import pełnego archiwum może potrwać wiele godzin. Obliczanie embeddingów uruchamia się osobno poleceniem `/embeddingi`.
 
-Skonsolidowany plik obserwowany w pilotażu ma ponad 8,5 GiB. Alternatywnie pobierz plik ręcznie z NSA i zaimportuj go lokalnie. Podaj datę wydania z katalogu, a jeśli masz dokładną datę pobrania, przekaż ją przez `--pobrano`. Data pobrania przy imporcie ręcznym bez tego parametru oznacza moment zarejestrowania pliku lokalnie.
+Skonsolidowany plik obserwowany w pilotażu ma około 8,5 GiB. Możesz też pobrać go ręcznie z NSA i zaimportować lokalnie. Podaj datę wydania z katalogu, a jeśli masz dokładną datę pobrania, przekaż ją przez `--pobrano`. Data pobrania przy imporcie ręcznym bez tego parametru oznacza moment zarejestrowania pliku lokalnie.
 
 ```bash
 .venv/bin/orzecznik importuj "/ścieżka/do/pliku.tgz" --wydanie 2026-12-23
@@ -80,7 +80,7 @@ Skonsolidowany plik obserwowany w pilotażu ma ponad 8,5 GiB. Alternatywnie pobi
 
 Obsługiwany jest TGZ z częściami JSONL.GZ oraz oryginalne wydzielone części JSONL.GZ i JSONL. Argument `--adres` zapisuje bezpośredni adres pliku NSA. Przy imporcie ręcznym pochodzenie zależy od tego, skąd użytkownik pobrał plik. Aplikacja sprawdza jego format i integralność zapisu. Przed wykorzystaniem wyników sprawdź warunki BIP NSA. Przytoczenia zachowują datę, sąd z jego siedzibą i sygnaturę. Synteza jest oznaczona jako opracowanie. [Katalog NSA](https://baza-orzeczenia.nsa.gov.pl/) · [Warunki ponownego wykorzystania](https://www.nsa.gov.pl/bip/informacje-ogolne/2-informacje-ogolne/ponowne-wykorzystanie-informacji/)
 
-Opcjonalne skrypty harmonogramu to `./skrypty/harmonogram_macos.sh` i `.\skrypty\harmonogram_windows.ps1`. Ustawiają sprawdzanie w czwartki o 09:00 według czasu lokalnego. Do importu i wyszukiwania po tekście Ollama może pozostać wyłączona. Do przyrostowego obliczenia embeddingów w tym samym przebiegu musi działać.
+Opcjonalne skrypty harmonogramu to `./skrypty/harmonogram_macos.sh` i `.\skrypty\harmonogram_windows.ps1`. Ustawiają sprawdzanie w czwartki o 09:00 według czasu lokalnego. Do importu i wyszukiwania po tekście Ollama może pozostać wyłączona.
 
 ## Aktualizacja kodu
 

@@ -412,15 +412,11 @@ def utworz(katalog=None):
                         ).fetchone()[0]
                     opisy.append(f"Zweryfikowana próbka NSA jest gotowa. Orzeczenia z sygnaturą w lokalnej kopii: {z_sygnatura}.")
                 elif operacja == "synchronizacja":
-                    wynik = synchronizuj(katalog, u.limit_pobrania_gib)
+                    wynik = synchronizuj(katalog, 100, etap)
                     opisy.extend(wynik["komunikaty"])
                     opisy.append(f"Zaimportowane pliki: {len(wynik['pliki'])}.")
                     if wynik["pliki"]:
                         monitoring(katalog)
-                        try:
-                            opisy.append(f"Nowe embeddingi: {uzupelnij(katalog, Ollama(u))}.")
-                        except BrakModelu as e:
-                            opisy.append(str(e))
                 elif operacja == "embeddingi":
                     opisy.append(f"Nowe embeddingi: {uzupelnij(katalog, Ollama(u))}.")
                 else:

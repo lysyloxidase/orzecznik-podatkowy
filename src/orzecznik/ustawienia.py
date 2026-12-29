@@ -61,7 +61,7 @@ class Ustawienia:
     kontekst: int = 8192
     port_ollama: int = 11435
     temperatura: float = 0.1
-    limit_pobrania_gib: float = 1.0
+    limit_pobrania_gib: float = 100.0
     historia: bool = False
     synteza_ai: bool = False
 

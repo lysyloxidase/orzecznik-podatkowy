@@ -56,7 +56,7 @@ def katalog_nsa(klient):
     return sorted(set(parser.adresy))
 
 
-def pobierz(klient, katalog, adres, nazwa, rozmiar, etag):
+def pobierz(klient, katalog, adres, nazwa, rozmiar, etag, etap=None):
     docelowy = katalog / nazwa
     czesciowy = katalog / (nazwa + ".czesc")
     znacznik = katalog / (nazwa + ".etag")
@@ -90,12 +90,16 @@ def pobierz(klient, katalog, adres, nazwa, rozmiar, etag):
         else:
             raise ValueError("Nieoczekiwana odpowiedź serwera NSA.")
         zebrano = start
+        nastepny_komunikat = start
         with czesciowy.open("ab" if start else "wb") as plik:
             for fragment in odp.iter_raw(256 * 1024):
                 zebrano += len(fragment)
                 if zebrano > rozmiar:
                     raise ValueError("Plik NSA przekracza opublikowany rozmiar.")
                 plik.write(fragment)
+                if etap and zebrano >= nastepny_komunikat:
+                    etap(f"Pobieranie {nazwa}: {100 * zebrano / rozmiar:.1f}%")
+                    nastepny_komunikat = zebrano + 64 * 1024**2
         if zebrano != rozmiar:
             raise ValueError("Pobieranie pliku NSA zostało przerwane.")
     os.replace(czesciowy, docelowy)
@@ -109,7 +113,7 @@ def klient_nsa():
     )
 
 
-def _pobierz_nowe(katalog, limit_gib):
+def _pobierz_nowe(katalog, limit_gib, etap=None):
     pobrane = katalog / "pobrane"
     pobrane.mkdir(exist_ok=True, mode=0o700)
     raport = {"pliki": [], "komunikaty": []}
@@ -133,20 +137,25 @@ def _pobierz_nowe(katalog, limit_gib):
                 if rozmiar > limit_gib * GIB:
                     raport["komunikaty"].append(f"{nazwa} ({rozmiar/GIB:.2f} GiB) przekracza ustawiony limit {limit_gib:g} GiB.")
                     continue
-                if shutil.disk_usage(pobrane).free < max(512 * 1024**2, 6 * rozmiar):
-                    raport["komunikaty"].append(f"Za mało wolnego miejsca na import {nazwa}.")
+                potrzebne = max(512 * 1024**2, 6 * rozmiar)
+                if shutil.disk_usage(pobrane).free < potrzebne:
+                    raport["komunikaty"].append(
+                        f"Za mało wolnego miejsca na import {nazwa}. Potrzeba około {potrzebne/GIB:.0f} GiB wolnego miejsca."
+                    )
                     continue
-                plik = pobierz(klient, pobrane, adres, nazwa, rozmiar, etag)
+                plik = pobierz(klient, pobrane, adres, nazwa, rozmiar, etag, etap)
+                if etap:
+                    etap(f"Importowanie pełnego archiwum {nazwa}. To może potrwać wiele godzin.")
                 raport["pliki"].append(importuj(katalog, plik, wydanie, adres, teraz(), etag))
     except httpx.HTTPError:
         raise ValueError("Nie udało się odczytać danych z NSA. Dostępny jest import ręczny.") from None
     return raport
 
-def synchronizuj(katalog, limit_gib):
+def synchronizuj(katalog, limit_gib, etap=None):
     with polacz(katalog) as baza:
         iid = baza.execute("INSERT INTO synchronizacje(rozpoczeto,status) VALUES (?,?)", (teraz(), "w toku")).lastrowid
     try:
-        raport = _pobierz_nowe(katalog, limit_gib)
+        raport = _pobierz_nowe(katalog, limit_gib, etap)
     except Exception as blad:
         opis = str(blad) if isinstance(blad, ValueError) else "Synchronizacja została przerwana."
         with polacz(katalog) as baza:

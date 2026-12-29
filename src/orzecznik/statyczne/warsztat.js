@@ -11,7 +11,7 @@ const formularz = document.querySelector("#wiadomosc");
 const pole = document.querySelector("#pytanie");
 const wyslij = document.querySelector("#wyslij");
 const nowa = document.querySelector("#od-nowa");
-const pobierzProbke = document.querySelector("#pobierz-probke");
+const pobierzBaze = document.querySelector("#pobierz-baze");
 
 const SYGNATURA = /\b(?:[IVXLCDM]+\s+)?[A-Z]{2,7}(?:\/[A-Z]{1,6})?\s+\d{1,7}\/\d{2,4}\b/i;
 const POLECENIA = [
@@ -28,8 +28,7 @@ const POLECENIA = [
   ["monitoring", "Sprawdź powiadomienia i dodaj obserwację."],
   ["historia", "Otwórz historię wyszukiwania."],
   ["baza", "Sprawdź stan lokalnej kopii CBOSA."],
-  ["probka", "Pobierz zweryfikowaną próbkę z NSA. Do 86 MiB."],
-  ["aktualizuj", "Sprawdź aktualizacje w oficjalnym katalogu NSA."],
+  ["aktualizuj", "Pobierz pełne archiwum i sprawdź aktualizacje NSA. Potrzebne jest dużo wolnego miejsca."],
   ["embeddingi", "Uzupełnij lokalny indeks semantyczny."],
   ["ustawienia", "Zmień lokalne modele i ustawienia aplikacji."],
 ];
@@ -38,7 +37,7 @@ const MODELE = new Map([
   ["cytaty", "analiza"], ["porownaj", "porownanie"], ["opinia", "opinia"],
   ["odwolanie", "odwolanie"], ["skarga", "skarga"],
 ]);
-const ZADANIA = new Map([["probka", "probka"], ["aktualizuj", "synchronizacja"], ["embeddingi", "embeddingi"]]);
+const ZADANIA = new Map([["aktualizuj", "synchronizacja"], ["embeddingi", "embeddingi"]]);
 const wybrane = new Map();
 let poprzednie = "";
 let filtry = {};
@@ -160,7 +159,6 @@ async function odpowiedz(tryb, pytanie, etap) {
   if (tryb === "baza") return baza();
   if (ZADANIA.has(tryb)) {
     const wynik = await operacja(ZADANIA.get(tryb), etap);
-    if (tryb === "probka") pobierzProbke.hidden = true;
     return wynik;
   }
 
@@ -225,7 +223,7 @@ pole.addEventListener("keydown", (e) => {
   }
 });
 document.querySelector("#pomoc").addEventListener("click", () => wyslijWiadomosc("/pomoc", true));
-pobierzProbke.addEventListener("click", () => wyslijWiadomosc("/probka", true));
+pobierzBaze.addEventListener("click", () => wyslijWiadomosc("/aktualizuj", true));
 nowa.addEventListener("click", () => {
   poprzednie = "";
   wybrane.clear();
@@ -239,4 +237,3 @@ nowa.addEventListener("click", () => {
 });
 pole.disabled = false;
 wyslij.disabled = false;
-api("/api/status").then((s) => { pobierzProbke.hidden = s.z_sygnatura !== 0; }).catch(() => {});

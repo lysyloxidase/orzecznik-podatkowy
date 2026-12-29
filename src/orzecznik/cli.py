@@ -109,10 +109,6 @@ def main():
             wynik = synchronizuj(dane, limit)
             if wynik["pliki"]:
                 monitoring(dane)
-                try:
-                    wynik["embeddingi"] = uzupelnij(dane, Ollama(u))
-                except BrakModelu as e:
-                    wynik["komunikaty"].append(str(e))
         elif args.polecenie == "embeddingi":
             wynik = {"uzupelniono": uzupelnij(dane, Ollama(u), args.limit, args.z_sygnatura)}
         elif args.polecenie == "kopia":
