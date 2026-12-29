@@ -11,4 +11,4 @@
 1. Po publikacji pierwszych rzeczywistych przyrostów sprawdzić format, kolejność wydań, korekty anonimizacji i techniczny sposób wycofania zbiorów. Dodać testy zgodności z potwierdzonym formatem.
 2. Zbudować oceniony przez doradcę zbiór pytań z różnych podatków, okresów i sądów. Osobno ocenić adekwatność cytowania, atrybucję argumentu, rozbieżności i trafność doboru analogii.
 3. Zmierzyć przepustowość importu, miejsce, zużycie pamięci i wyniki rankingu po włączeniu modeli na większej próbie. Na tej podstawie wybrać rozwiązanie do dużego indeksu wektorowego i retencji wersji.
-4. Uruchomić CI w prywatnym repozytorium i sprawdzić instalację na rzeczywistych komputerach Windows oraz macOS Intel. Przetestować instalację, harmonogram, kopię i przywracanie z kopii.
+4. Sprawdzić wdrożenie na komputerach używanych w kancelarii. Przetestować harmonogram, kopię i przywracanie danych w docelowym środowisku.

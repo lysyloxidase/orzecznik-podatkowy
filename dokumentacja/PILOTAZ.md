@@ -18,7 +18,7 @@ Pierwszy import zachował 200 spraw i 200 orzeczeń. Do analizy kwalifikuje się
 
 32 testy automatyczne na macOS ARM64. Obejmują strumieniowy import, deduplikację, wznowienie, aktualizacje, FTS5, kolejkę wektorową i kontrolowany model testowy, GraphRAG, cytowanie, odrzucanie twierdzeń, zapis, eksport, usuwanie, blokady HTTP, wznowienie pobrania i kopię zapasową. Zależność testowa Starlette zgłasza ostrzeżenie o przyszłej migracji klienta testowego. Testy zakończyły się poprawnie.
 
-Chrome sprawdził na rzeczywistych danych wyszukanie sygnatury, analizę przytoczeń, kliknięcie cytowania, panel źródeł i interaktywny graf. Sprawdzono szerokości 1400 px i 414 px. Workflow GitHub Actions dla macOS i Windows jest gotowy do uruchomienia po publikacji repozytorium. Windows i macOS Intel nie były uruchamiane w tej sesji. Dla obu platform x64 rozwiązano zależności z użyciem kół binarnych. Zbudowany pakiet zawiera schemat SQLite i wszystkie lokalne zasoby interfejsu.
+Chrome sprawdził na rzeczywistych danych wyszukanie sygnatury, analizę przytoczeń, kliknięcie cytowania, panel źródeł i interaktywny graf. Sprawdzono szerokości 1400 px i 414 px. Wyniki automatycznej instalacji i testów na macOS i Windows są dostępne w [GitHub Actions](https://github.com/lysyloxidase/orzecznik-podatkowy/actions). Wdrożenie na komputerze kancelarii pozostaje do sprawdzenia. Zbudowany pakiet zawiera schemat SQLite i wszystkie lokalne zasoby interfejsu.
 
 ## Jak odtworzyć ewaluację
 

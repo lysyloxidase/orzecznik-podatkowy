@@ -4,7 +4,7 @@ Lokalny czat do pracy z [oficjalną bazą orzeczeń NSA](https://baza-orzeczenia
 
 ## Uruchomienie
 
-Zainstaluj [Pythona 3.12–3.14](https://www.python.org/downloads/), pobierz [ZIP z GitHuba](https://github.com/lysyloxidase/orzecznik-podatkowy/releases/latest) i rozpakuj go.
+Zainstaluj [Pythona 3.12–3.14](https://www.python.org/downloads/), pobierz [ZIP z GitHuba](https://github.com/lysyloxidase/orzecznik-podatkowy/archive/refs/tags/v0.1.0.zip) i rozpakuj go.
 
 **Windows** — otwórz PowerShell w rozpakowanym katalogu.
 
