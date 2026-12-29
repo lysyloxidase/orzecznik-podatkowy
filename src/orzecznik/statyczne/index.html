@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orzecznik Podatkowy</title>
+  <link rel="stylesheet" href="/zasoby/styl.css">
+  <script src="/zasoby/warsztat.js" type="module"></script>
+</head>
+<body>
+  <header class="gora">
+    <strong class="nazwa">Orzecznik Podatkowy</strong>
+    <a class="zrodlo-link" href="https://baza-orzeczenia.nsa.gov.pl/" target="_blank" rel="noreferrer">Baza NSA <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="czat" aria-label="Czat o orzeczeniach NSA">
+    <div class="przewijanie" id="przewijanie">
+      <section id="powitanie" class="tresc powitanie" aria-labelledby="tytul">
+        <h1 id="tytul">Zadaj pytanie</h1>
+        <p>Pisz własnymi słowami. Na przykład „Czy mogę odzyskać nadpłacony wpis sądowy?”. Czat szuka odpowiedzi w oficjalnej bazie orzeczeń NSA.</p>
+        <button id="pobierz-probke" type="button" class="przycisk" hidden>Pobierz próbkę z NSA</button>
+      </section>
+      <div id="rozmowa" class="tresc" role="log" aria-label="Rozmowa" aria-live="polite" aria-relevant="additions"></div>
+    </div>
+    <footer class="dol">
+      <form id="wiadomosc" class="tresc kompozytor">
+        <label class="sr" for="pytanie">Wiadomość do Orzecznika</label>
+        <div class="pole-wiadomosci">
+          <textarea id="pytanie" name="pytanie" rows="2" maxlength="6500" placeholder="Zadaj pytanie…" required disabled></textarea>
+          <button type="submit" class="glowny" id="wyslij" disabled>Wyślij</button>
+        </div>
+        <div class="narzedzia">
+          <button type="button" class="tekstowy" id="pomoc">Polecenia</button>
+          <button type="button" class="tekstowy" id="od-nowa" hidden>Nowa rozmowa</button>
+        </div>
+      </form>
+    </footer>
+  </main>
+  <noscript>Włącz JavaScript, aby korzystać z lokalnego czatu Orzecznika.</noscript>
+</body>
+</html>

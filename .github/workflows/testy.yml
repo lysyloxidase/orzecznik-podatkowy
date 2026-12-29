@@ -1,0 +1,44 @@
+name: Testy Orzecznika
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  testy:
+    name: Testy na ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Instalacja na macOS
+        if: runner.os == 'macOS'
+        run: ./skrypty/instalacja.sh
+      - name: Testy na macOS
+        if: runner.os == 'macOS'
+        run: |
+          .venv/bin/python -m pip install -e '.[test]'
+          .venv/bin/python -m pytest -q
+          for plik in src/orzecznik/statyczne/*.js; do
+            node --input-type=module --check < "$plik" || exit 1
+          done
+      - name: Instalacja na Windows
+        if: runner.os == 'Windows'
+        run: .\skrypty\instalacja.ps1
+      - name: Testy na Windows
+        if: runner.os == 'Windows'
+        run: |
+          .\.venv\Scripts\python.exe -m pip install -e '.[test]'
+          .\.venv\Scripts\python.exe -m pytest -q
+          foreach ($plik in Get-ChildItem src/orzecznik/statyczne/*.js) {
+              Get-Content -Raw $plik.FullName | node --input-type=module --check
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

@@ -1,0 +1,62 @@
+# Wygenerowano przez uv poleceniem:
+#    uv pip compile pyproject.toml --universal --output-file zaleznosci.txt
+annotated-doc==0.0.7
+    # wymagane przez fastapi
+annotated-types==0.8.0
+    # wymagane przez pydantic
+anyio==4.16.0
+    # wymagane przez
+    #   fastapi
+    #   httpx
+    #   starlette
+certifi==2026.11.20
+    # wymagane przez
+    #   httpcore
+    #   httpx
+click==8.5.1
+    # wymagane przez uvicorn
+fastapi==0.169.0
+    # wymagane przez orzecznik-podatkowy (pyproject.toml)
+h11==0.16.0
+    # wymagane przez
+    #   httpcore
+    #   uvicorn
+httpcore==1.0.9
+    # wymagane przez httpx
+httpx==0.29.0
+    # wymagane przez orzecznik-podatkowy (pyproject.toml)
+idna==3.22
+    # wymagane przez
+    #   anyio
+    #   httpx
+numpy==2.5.5
+    # wymagane przez orzecznik-podatkowy (pyproject.toml)
+opentelemetry-api==1.46.2
+    # wymagane przez fastapi
+platformdirs==4.16.0
+    # wymagane przez orzecznik-podatkowy (pyproject.toml)
+psutil==7.2.2
+    # wymagane przez orzecznik-podatkowy (pyproject.toml)
+pydantic==2.14.4
+    # wymagane przez fastapi
+pydantic-core==2.50.5
+    # wymagane przez pydantic
+starlette==1.11.2
+    # wymagane przez fastapi
+truststore==0.10.5
+    # wymagane przez orzecznik-podatkowy (pyproject.toml)
+typing-extensions==4.16.0
+    # wymagane przez
+    #   anyio
+    #   fastapi
+    #   opentelemetry-api
+    #   pydantic
+    #   pydantic-core
+    #   starlette
+    #   typing-inspection
+typing-inspection==0.4.5
+    # wymagane przez
+    #   fastapi
+    #   pydantic
+uvicorn==0.58.0
+    # wymagane przez orzecznik-podatkowy (pyproject.toml)

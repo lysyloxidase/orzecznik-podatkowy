@@ -1,0 +1,114 @@
+:root {
+  color-scheme: light;
+  --papier: #f7f5ef;
+  --bialy: #fffefb;
+  --tekst: #222820;
+  --cisza: #555d51;
+  --linia: #c9cdbf;
+  --zielony: #244c3a;
+  --blady: #e7eee5;
+  --szeryf: Georgia, "Times New Roman", serif;
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--tekst);
+  background: var(--papier);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+h1, h2, h3, p, ul { margin: 0 0 .75rem; overflow-wrap: anywhere; }
+h1 { font: 400 clamp(2.4rem, 6vw, 3.65rem)/1.07 var(--szeryf); letter-spacing: -.05em; }
+h2 { font: 400 1.55rem/1.22 var(--szeryf); }
+h3 { font: 650 1rem/1.3 system-ui, sans-serif; }
+a { color: var(--zielony); text-underline-offset: .23em; }
+button, input, select, textarea { font: inherit; }
+button, .przycisk {
+  color: var(--zielony); background: var(--bialy); border: 1px solid var(--linia);
+  border-radius: 6px; cursor: pointer; display: inline-flex; text-align: left; align-items: center;
+  font-weight: 650; line-height: 1.3; min-height: 36px; padding: .38rem .68rem; text-decoration: none;
+  overflow-wrap: anywhere;
+}
+button:hover, .przycisk:hover { background: var(--blady); border-color: #9daea1; }
+button:disabled { opacity: .6; cursor: default; }
+.glowny { color: white; background: var(--zielony); border-color: var(--zielony); }
+.glowny:hover { background: #193e2f; }
+.tekstowy { background: transparent; padding: .2rem .15rem; border: 0; min-height: 32px; }
+.tekstowy:hover { text-decoration: underline; background: none; }
+:focus-visible { outline: 2px solid #326c53; outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+.gora {
+  min-height: 58px; display: flex; align-items: center; justify-content: space-between;
+  gap: .75rem; padding: .65rem clamp(16px, 4vw, 48px); border-bottom: 1px solid var(--linia);
+  background: var(--bialy);
+}
+.nazwa { font: 650 1.2rem/1.18 var(--szeryf); letter-spacing: -.025em; }
+.zrodlo-link { font-size: .86rem; white-space: nowrap; }
+.czat { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.przewijanie { overflow: auto; overscroll-behavior: contain; }
+.tresc { width: min(100% - 2rem, 740px); margin-inline: auto; }
+.powitanie { padding: clamp(42px, 13vh, 118px) 0 1.5rem; }
+.powitanie p { color: var(--cisza); max-width: 46ch; margin-top: 1rem; }
+#rozmowa { display: flow-root; padding-bottom: 1rem; }
+.wypowiedz { min-width: 0; margin: 1.15rem 0 1.65rem; }
+.wypowiedz.uzytkownik {
+  width: fit-content; max-width: min(90%, 610px); margin: 1.35rem 0 .5rem auto;
+  padding: .55rem .85rem; border-radius: 10px 10px 3px 10px; background: var(--blady);
+}
+.uzytkownik p { margin: 0; }
+.odpowiedz { padding-bottom: .95rem; border-bottom: 1px solid var(--linia); }
+.odpowiedz > :last-child { margin-bottom: 0; }
+.bez-lamania { white-space: pre-wrap; overflow-wrap: anywhere; }
+.status { color: var(--cisza); }
+.blad, .usun { color: #854326; }
+.dol { background: var(--papier); padding: .55rem 0 max(.45rem, env(safe-area-inset-bottom)); }
+.pole-wiadomosci {
+  display: flex; align-items: flex-end; gap: .5rem; padding: .4rem; border: 1px solid #aeb8a9;
+  background: var(--bialy); border-radius: 10px;
+}
+.pole-wiadomosci:focus-within { border-color: var(--zielony); }
+.pole-wiadomosci textarea {
+  flex: 1; align-self: stretch; min-width: 0; resize: none; max-height: 20vh; margin: 0;
+  padding: .4rem .45rem; border: 0; border-radius: 4px; background: transparent; color: var(--tekst);
+}
+.pole-wiadomosci .glowny { min-height: 41px; padding-inline: .85rem; }
+.narzedzia { display: flex; justify-content: space-between; gap: .6rem; padding: .1rem .25rem 0; font-size: .8rem; }
+.przypis { margin: 0 .1rem; min-height: 26px; padding: .03rem .25rem; border: 0; background: transparent; font-size: .84rem; }
+.przypis[aria-expanded="true"] { background: var(--blady); }
+.metadane { color: var(--cisza); font-size: .85rem; }
+.raport section + section { margin-top: 1.25rem; }
+.raport p.zdanie { font: 1.14rem/1.6 var(--szeryf); }
+.rola { display: block; color: var(--cisza); font: 650 .77rem/1.35 system-ui, sans-serif; }
+.akcje { display: flex; align-items: center; gap: .42rem; flex-wrap: wrap; margin: .55rem 0; }
+.akcje button, .akcje .przycisk { font-size: .85rem; }
+.pozycja, .dowod { border-top: 1px solid var(--linia); padding: .75rem 0 .28rem; margin-top: .55rem; }
+.pozycja h3 { margin-bottom: .22rem; }
+.dowod { padding: .8rem .85rem; background: var(--bialy); border-left: 2px solid #768b76; }
+.cytat { margin: .65rem 0; padding: .15rem 0 .15rem .65rem; border-left: 1px solid #8e9e89; font: 1.05rem/1.55 var(--szeryf); }
+mark { color: inherit; background: #eee5c8; }
+summary { color: var(--zielony); cursor: pointer; font-size: .91rem; font-weight: 650; }
+details { padding: .33rem 0; }
+details > :nth-child(2) { margin-top: .55rem; }
+dl { display: grid; grid-template-columns: minmax(105px, 1fr) 2fr; gap: .4rem .7rem; font-size: .85rem; }
+dt { color: var(--cisza); }
+dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.formularz { display: grid; gap: .7rem; max-width: 550px; margin: .7rem 0; }
+.formularz label { display: grid; gap: .28rem; font-size: .88rem; font-weight: 600; }
+.formularz .wybor { display: flex; align-items: center; }
+.formularz input, .formularz select, .formularz textarea {
+  width: 100%; min-width: 0; padding: .42rem .52rem; border: 1px solid #aeb8a9; border-radius: 5px;
+  background: var(--bialy); color: var(--tekst); font-size: 1rem;
+}
+.formularz input[type="checkbox"] { width: auto; }
+.formularz textarea { min-height: 80px; resize: vertical; }
+.formularz button[type="submit"] { justify-self: start; }
+.siatka-pol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: .6rem; }
+.polecenia { display: grid; grid-template-columns: max-content 1fr; gap: .4rem .75rem; padding: 0; }
+.polecenia dd { align-self: center; }
+pre, code { overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 540px) {
+  .tresc { width: calc(100% - 1.5rem); }
+  .wypowiedz { margin-bottom: 1.2rem; }
+  .powitanie { padding-top: 2.3rem; }
+  .dowod { padding: .65rem; }
+  .polecenia { column-gap: .5rem; }
+}

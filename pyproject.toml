@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orzecznik-podatkowy"
+version = "0.1.0"
+description = "Lokalny warsztat analizy orzecznictwa podatkowego CBOSA"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+  "fastapi>=0.116,<1",
+  "uvicorn>=0.35,<1",
+  "httpx>=0.28,<1",
+  "numpy>=2.2,<3",
+  "platformdirs>=4.3,<5",
+  "psutil>=6.1,<8",
+  "truststore>=0.10,<1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.4,<10"]
+
+[project.scripts]
+orzecznik = "orzecznik.cli:main"
+
+[tool.setuptools.package-data]
+orzecznik = ["statyczne/*", "schemat.sql", "probka_nsa.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["testy"]
+addopts = "-ra"

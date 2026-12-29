@@ -1,0 +1,11 @@
+# Skopiuj jako konfiguracja.toml do katalogu danych aplikacji.
+model = "qwen3:1.7b"
+embeddingi = "bge-m3"
+weryfikator = ""
+reranker = ""
+kontekst = 8192
+port_ollama = 11435
+temperatura = 0.1
+limit_pobrania_gib = 1.0
+historia = false
+synteza_ai = false
