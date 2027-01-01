@@ -41,8 +41,12 @@ def suma(pliku):
         return hashlib.file_digest(wejscie, "sha256").hexdigest()
 
 
-def odpowiednie_pole(obiekt, pole, limit):
+def odpowiednie_pole(obiekt, pole, limit, dopusc_brak=False):
+    if pole not in obiekt:
+        raise ValueError(f"Brak pola CBOSA „{pole}”.")
     wartosc = obiekt.get(pole)
+    if wartosc is None and dopusc_brak:
+        return ""
     if not isinstance(wartosc, str) or "\x00" in wartosc or len(wartosc) > limit:
         raise ValueError(f"Niepoprawne pole CBOSA „{pole}”.")
     return wartosc
@@ -59,9 +63,7 @@ def waliduj(dane):
     if "id" not in dane:
         sprawa = odpowiednie_pole(dane, "sprawa", 150)
         for pole in ("sygnatura", "sad", "symbole", "przedmioty", "rodzaj_organu", "sygn_powiazane"):
-            if pole == "sad" and dane.get(pole) is None:
-                continue
-            odpowiednie_pole(dane, pole, LIMIT_WIERSZA)
+            odpowiednie_pole(dane, pole, LIMIT_WIERSZA, pole == "sad")
         if dane.get("data_wplywu") is not None:
             odpowiednie_pole(dane, "data_wplywu", 40)
         if ID.fullmatch(sprawa) and dane["sygnatura"].strip():
@@ -77,11 +79,11 @@ def waliduj(dane):
         raise ValueError("Identyfikator orzeczenia jest niezgodny z jego numerem.")
     format_daty(m.get("data_orzeczenia"))
     for pole in (*DODATKOWE, "sedziowie", "paragraph_separator"):
-        odpowiednie_pole(m, pole, LIMIT_WIERSZA if pole != "paragraph_separator" else 10)
-    if not m["sad"].strip():
+        odpowiednie_pole(m, pole, LIMIT_WIERSZA if pole != "paragraph_separator" else 10, True)
+    if m["sad"] is not None and not m["sad"].strip():
         raise ValueError("Brak oznaczenia sądu.")
     for pole in POLA:
-        odpowiednie_pole(sekcje, pole, LIMIT_WIERSZA)
+        odpowiednie_pole(sekcje, pole, LIMIT_WIERSZA, True)
     return "o", ident
 
 
@@ -256,13 +258,19 @@ def zatwierdz(baza, import_id, wydanie, etap=None):
             baza.execute("INSERT OR REPLACE INTO sprawy VALUES (?,?,?,?,?)",
                          (ident, dane["sygnatura"], klucz_sygnatury(dane["sygnatura"]), dane["sad"] or "", wersja))
             for o in baza.execute("SELECT v.id,v.tresc FROM orzeczenia o JOIN wersje v ON v.id=o.wersja WHERE o.sprawa=?", (ident,)):
-                ponow_metadane(baza, o[0], odczytaj(o[1])["metadata"], (wersja, dane))
+                metadane = odczytaj(o[1])["metadata"]
+                metadane = {klucz: "" if wartosc is None else wartosc for klucz, wartosc in metadane.items()}
+                ponow_metadane(baza, o[0], metadane, (wersja, dane))
             sprawy += 1
             continue
         wiersz = baza.execute("SELECT wersja FROM orzeczenia WHERE ident=?", (ident,)).fetchone()
         stara = wiersz[0] if wiersz else None
         if not mozna_zastapic(baza, typ, ident, stara, sha, wydanie):
             continue
+        dane["metadata"] = {klucz: "" if wartosc is None else wartosc
+                             for klucz, wartosc in dane["metadata"].items()}
+        dane["sections"] = {klucz: "" if wartosc is None else wartosc
+                             for klucz, wartosc in dane["sections"].items()}
         m = dane["metadata"]
         pola = (m["sprawa"], m["data_orzeczenia"], m["sad"], m["rodzaj_orzeczenia"], m["tresc_wyniku"])
         wersja = baza.execute(

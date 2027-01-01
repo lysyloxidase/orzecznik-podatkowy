@@ -123,3 +123,16 @@ def test_null_w_sadzie_starszej_sprawy(katalog):
     assert wynik["sprawy"] == 1
     with polacz(katalog) as baza:
         assert baza.execute("SELECT sad FROM sprawy").fetchone()[0] == ""
+
+
+def test_puste_sekcje_i_metadane_w_oryginalnym_eksporcie(katalog):
+    d = orzeczenie()
+    d["metadata"]["hasla"] = None
+    d["metadata"]["przepisy"] = None
+    d["sections"]["tezy"] = None
+    importuj(katalog, plik(katalog, [d]), "2099-01-05")
+    with polacz(katalog) as baza:
+        zrodlo = odczytaj(baza.execute("SELECT tresc FROM wersje").fetchone()[0])
+        assert zrodlo["metadata"]["hasla"] is None
+        assert zrodlo["sections"]["tezy"] is None
+        assert baza.execute("SELECT count(*) FROM orzeczenia").fetchone()[0] == 1
