@@ -1,0 +1,60 @@
+name: Aplikacja Windows
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/**'
+      - 'skrypty/orzecznik_windows.py'
+      - 'skrypty/Przygotuj_baze.cmd'
+      - '.github/workflows/windows-aplikacja.yml'
+      - 'pyproject.toml'
+      - 'zaleznosci.txt'
+permissions:
+  contents: read
+jobs:
+  pakiet:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Zbuduj pliki EXE
+        shell: pwsh
+        run: |
+          python -m pip install -c zaleznosci.txt -e . pyinstaller
+          python -m PyInstaller --noconfirm --onefile --console --name Orzecznik-Import --collect-all orzecznik --collect-all uvicorn skrypty/orzecznik_windows.py
+          python -m PyInstaller --noconfirm --onefile --windowed --name Orzecznik --collect-all orzecznik --collect-all uvicorn skrypty/orzecznik_windows.py
+          Copy-Item skrypty/Przygotuj_baze.cmd dist/
+          Copy-Item skrypty/CZYTAJ_MNIE_WINDOWS.txt dist/
+      - name: Sprawdź uruchomienie EXE
+        shell: pwsh
+        run: |
+          $env:ORZECZNIK_DANE = Join-Path $env:RUNNER_TEMP 'orzecznik-test'
+          .\dist\Orzecznik-Import.exe sprawdz
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $proces = Start-Process -FilePath (Resolve-Path .\dist\Orzecznik.exe) -PassThru
+          try {
+            $gotowy = $false
+            for ($i = 0; $i -lt 60; $i++) {
+              Start-Sleep -Seconds 1
+              try {
+                $odpowiedz = Invoke-RestMethod http://127.0.0.1:8765/api/status
+                if ($odpowiedz.orzeczenia -eq 0) { $gotowy = $true; break }
+              } catch {}
+              if ($proces.HasExited) { break }
+            }
+            if (-not $gotowy) { throw 'Aplikacja Windows nie uruchomila lokalnego czatu.' }
+          } finally {
+            if (-not $proces.HasExited) { Stop-Process -Id $proces.Id -Force }
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: orzecznik-windows
+          path: |
+            dist/Orzecznik.exe
+            dist/Orzecznik-Import.exe
+            dist/Przygotuj_baze.cmd
+            dist/CZYTAJ_MNIE_WINDOWS.txt

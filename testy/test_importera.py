@@ -43,6 +43,18 @@ def test_korekta_zachowuje_wersje_i_czysci_indeks(katalog):
         assert szukaj(baza, "korekta", tryb="pelnotekstowe")[0]
 
 
+def test_znacznik_wycofania_usuwa_orzeczenie_z_wyszukiwania(katalog):
+    importuj(katalog, plik(katalog, [orzeczenie(), sprawa()]), "2099-01-05")
+    wynik = importuj(katalog, plik(katalog, [{"numer": "test001-01"}], "przyrost.tgz"), "2099-01-06")
+    assert wynik["korekty"] == 1
+    with polacz(katalog) as baza:
+        assert baza.execute("SELECT count(*) FROM orzeczenia").fetchone()[0] == 0
+        assert not szukaj(baza, "faktury", tryb="pelnotekstowe")[0]
+    importuj(katalog, plik(katalog, [orzeczenie()], "starsze.tgz"), "2099-01-04")
+    with polacz(katalog) as baza:
+        assert baza.execute("SELECT count(*) FROM orzeczenia").fetchone()[0] == 0
+
+
 def test_nowsze_identyczne_wydanie_blokuje_starsza_korekte(katalog):
     dane = orzeczenie()
     importuj(katalog, plik(katalog, [dane]), "2099-01-05")
@@ -103,3 +115,11 @@ def test_null_w_dacie_wplywu_zgodny_z_eksportem_cbosa(katalog):
     d = dict(sprawa(), data_wplywu=None)
     wynik = importuj(katalog, plik(katalog, [d]), "2099-01-05")
     assert wynik["sprawy"] == 1
+
+
+def test_null_w_sadzie_starszej_sprawy(katalog):
+    d = dict(sprawa(), sad=None)
+    wynik = importuj(katalog, plik(katalog, [d]), "2099-01-05")
+    assert wynik["sprawy"] == 1
+    with polacz(katalog) as baza:
+        assert baza.execute("SELECT sad FROM sprawy").fetchone()[0] == ""

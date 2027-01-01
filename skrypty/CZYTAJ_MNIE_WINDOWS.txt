@@ -1,0 +1,11 @@
+ORZECZNIK PODATKOWY DLA WINDOWS
+
+1. Skopiuj caly folder na laptop z Windows. Zachowaj wszystkie pliki w jednym folderze.
+2. Dwukrotnie kliknij Przygotuj_baze.cmd i pozostaw komputer wlaczony do konca importu.
+3. Gdy import sie zakonczy, czat otworzy sie w przegladarce.
+4. Przy nastepnym uzyciu uruchom Orzecznik.exe.
+
+Dane CBOSA beda zapisane w profilu uzytkownika Windows. Import mozna wznowic,
+uruchamiajac Przygotuj_baze.cmd ponownie. Potrzeba ponad 50 GiB wolnego miejsca.
+
+Zrodlo archiwow: https://baza-orzeczenia.nsa.gov.pl/

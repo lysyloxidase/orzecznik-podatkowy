@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
+wydanie_windows/
 *.sqlite*
 *.db*
 *.tgz

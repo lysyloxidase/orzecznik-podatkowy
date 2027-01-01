@@ -51,13 +51,20 @@ def odpowiednie_pole(obiekt, pole, limit):
 def waliduj(dane):
     if not isinstance(dane, dict):
         raise ValueError("Rekord CBOSA musi być obiektem JSON.")
+    if set(dane) == {"numer"}:
+        numer = dane["numer"]
+        if not isinstance(numer, str) or not ID.fullmatch(numer):
+            raise ValueError("Niepoprawny numer wycofanego orzeczenia.")
+        return "d", "orzeczenie:" + numer
     if "id" not in dane:
         sprawa = odpowiednie_pole(dane, "sprawa", 150)
         for pole in ("sygnatura", "sad", "symbole", "przedmioty", "rodzaj_organu", "sygn_powiazane"):
+            if pole == "sad" and dane.get(pole) is None:
+                continue
             odpowiednie_pole(dane, pole, LIMIT_WIERSZA)
         if dane.get("data_wplywu") is not None:
             odpowiednie_pole(dane, "data_wplywu", 40)
-        if ID.fullmatch(sprawa) and dane["sygnatura"].strip() and dane["sad"].strip():
+        if ID.fullmatch(sprawa) and dane["sygnatura"].strip():
             return "s", sprawa
         raise ValueError("Brak identyfikatora, sądu lub sygnatury sprawy.")
     m, sekcje = dane.get("metadata"), dane.get("sections")
@@ -220,20 +227,34 @@ def mozna_zastapic(baza, typ, ident, aktualny, sha, wydanie):
     return not rekord or sha != rekord["sha"]
 
 
-def zatwierdz(baza, import_id, wydanie):
+def zatwierdz(baza, import_id, wydanie, etap=None):
     nowe = korekty = sprawy = 0
-    for typ, ident, sha, element, nr, blob in baza.execute(
+    for pozycja, (typ, ident, sha, element, nr, blob) in enumerate(baza.execute(
         "SELECT typ,ident,sha,element,wiersz,tresc FROM kolejka WHERE import_id=? ORDER BY typ DESC,ident", (import_id,),
-    ):
+    ), 1):
+        if etap and pozycja % 10000 == 0:
+            etap(f"Indeksowanie rekordów NSA: {pozycja}.")
         dane = odczytaj(blob)
+        if typ == "d":
+            wiersz = baza.execute("SELECT wersja FROM orzeczenia WHERE ident=?", (ident,)).fetchone()
+            stara = wiersz[0] if wiersz else None
+            if not mozna_zastapic(baza, "o", ident, stara, sha, wydanie):
+                continue
+            if stara:
+                baza.execute("DELETE FROM pelnotekst WHERE rowid IN (SELECT id FROM fragmenty WHERE wersja=?)", (stara,))
+                baza.execute("DELETE FROM wektory WHERE fragment IN (SELECT id FROM fragmenty WHERE wersja=?)", (stara,))
+                baza.execute("DELETE FROM kolejka_wektorow WHERE fragment IN (SELECT id FROM fragmenty WHERE wersja=?)", (stara,))
+                baza.execute("DELETE FROM orzeczenia WHERE ident=?", (ident,))
+                korekty += 1
+            continue
         if typ == "s":
             wiersz = baza.execute("SELECT wersja FROM sprawy WHERE sprawa=?", (ident,)).fetchone()
             if not mozna_zastapic(baza, typ, ident, wiersz[0] if wiersz else None, sha, wydanie):
                 continue
             wersja = baza.execute("INSERT INTO wersje_spraw(sprawa,sygnatura,sad,import_id,element,wiersz,sha,tresc) VALUES (?,?,?,?,?,?,?,?)",
-                                  (ident, dane["sygnatura"], dane["sad"], import_id, element, nr, sha, blob)).lastrowid
+                                  (ident, dane["sygnatura"], dane["sad"] or "", import_id, element, nr, sha, blob)).lastrowid
             baza.execute("INSERT OR REPLACE INTO sprawy VALUES (?,?,?,?,?)",
-                         (ident, dane["sygnatura"], klucz_sygnatury(dane["sygnatura"]), dane["sad"], wersja))
+                         (ident, dane["sygnatura"], klucz_sygnatury(dane["sygnatura"]), dane["sad"] or "", wersja))
             for o in baza.execute("SELECT v.id,v.tresc FROM orzeczenia o JOIN wersje v ON v.id=o.wersja WHERE o.sprawa=?", (ident,)):
                 ponow_metadane(baza, o[0], odczytaj(o[1])["metadata"], (wersja, dane))
             sprawy += 1
@@ -271,7 +292,7 @@ def zatwierdz(baza, import_id, wydanie):
                  (teraz(), nowe, korekty, sprawy, import_id))
 
 
-def importuj(katalog, plik, wydanie, adres=NSA, pobrano=None, etag=""):
+def importuj(katalog, plik, wydanie, adres=NSA, pobrano=None, etag="", etap=None):
     plik = Path(plik)
     format_daty(wydanie)
     if pobrano is not None:
@@ -302,6 +323,8 @@ def importuj(katalog, plik, wydanie, adres=NSA, pobrano=None, etag=""):
                 if pozycja <= wznow:
                     continue
                 partia.append(przetworz(pozycja, element, nr, linia))
+                if etap and pozycja % 10000 == 0:
+                    etap(f"Odczytano rekordów NSA: {pozycja}.")
                 if len(partia) == 100 or sum(len(rekord[-1]) for rekord in partia) >= 16 * 1024**2:
                     with polacz(katalog) as baza:
                         zapisz_partie(baza, iid, partia, pozycja)
@@ -312,7 +335,7 @@ def importuj(katalog, plik, wydanie, adres=NSA, pobrano=None, etag=""):
             with polacz(katalog) as baza:
                 if partia:
                     zapisz_partie(baza, iid, partia, pozycja)
-                zatwierdz(baza, iid, wydanie)
+                zatwierdz(baza, iid, wydanie, etap)
                 return dict(baza.execute("SELECT * FROM importy WHERE id=?", (iid,)).fetchone())
         except (OSError, EOFError, tarfile.TarError, ValueError, UnicodeError, sqlite3.Error) as blad:
             opis = str(blad) if type(blad) is ValueError else "Przerwane odczytywanie danych lub uszkodzone archiwum."

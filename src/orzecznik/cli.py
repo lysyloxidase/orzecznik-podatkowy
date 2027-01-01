@@ -97,7 +97,8 @@ def main():
             uvicorn.run(utworz(dane), host="127.0.0.1", port=args.port, access_log=False, log_level="warning")
             return
         if args.polecenie == "importuj":
-            wynik = importuj(dane, args.plik, args.wydanie, args.adres, args.pobrano)
+            wynik = importuj(dane, args.plik, args.wydanie, args.adres, args.pobrano,
+                            etap=lambda tekst: print(tekst, flush=True))
             monitoring(dane)
         elif args.polecenie == "probka":
             wynik = importuj_probke(dane, lambda tekst: print(tekst, file=sys.stderr, flush=True))
