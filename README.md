@@ -2,7 +2,11 @@
 
 Lokalny czat do pracy z [oficjalną bazą orzeczeń NSA](https://baza-orzeczenia.nsa.gov.pl/). Zadaj pytanie własnymi słowami. Odpowiedź prowadzi do cytatu lub rozstrzygnięcia w CBOSA.
 
-## Uruchomienie
+## Aplikacja Windows
+
+Pobierz [pliki EXE v0.3.0](https://github.com/lysyloxidase/orzecznik-podatkowy/releases/tag/v0.3.0). Umieść je w jednym folderze z pełnym archiwum NSA pod nazwą `nsa-pelna.tgz` i przyrostem `nsa-przyrost.tgz`. Uruchom `Przygotuj_baze.cmd`, a po imporcie otwieraj czat przez `Orzecznik.exe`. Archiwa pobiera się osobno z [NSA](https://baza-orzeczenia.nsa.gov.pl/).
+
+## Uruchomienie ze źródeł
 
 Zainstaluj [Pythona 3.12–3.14](https://www.python.org/downloads/), pobierz [ZIP z GitHuba](https://github.com/lysyloxidase/orzecznik-podatkowy/archive/refs/heads/main.zip) i rozpakuj go.
 
